@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreaValue — what your creatine actually costs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;700&family=Spline+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- theme tokens (change these to restyle the whole site) ---------- */
+  :root {
+    --bg:       #0e0f0d;
+    --surface:  #17190f;
+    --surface-2:#1f2117;
+    --text:     #ecede4;
+    --muted:    #8b8f7e;
+    --accent:   #c5f82a;   /* electric lime — the "value" highlight color */
+    --border:   #2c2f22;
+    --warn:     #ffb454;   /* trust / tested badge */
+    --radius:   14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #1c2012 0%, transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Spline Sans", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding: clamp(20px, 4vw, 56px);
+  }
+
+  .wrap { max-width: 940px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  header { margin-bottom: 38px; }
+  .kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 14px;
+  }
+  h1 {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 800; font-size: clamp(38px, 7vw, 68px);
+    line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 16px;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+  .lede { color: var(--muted); font-size: 17px; max-width: 56ch; }
+
+  /* ---------- controls ---------- */
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end;
+    margin: 34px 0 22px; padding: 18px 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .ctl label {
+    display: block; font-family: "JetBrains Mono", monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  .dose-input { display: flex; align-items: baseline; gap: 6px; }
+  .dose-input input {
+    width: 70px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 20px;
+    font-weight: 700; padding: 8px 10px; border-radius: 9px; text-align: center;
+  }
+  .dose-input input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .dose-input .unit { font-family: "JetBrains Mono", monospace; color: var(--muted); }
+
+  .sort-group { display: flex; gap: 8px; }
+  .sort-group button {
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+    background: var(--surface-2); color: var(--muted);
+    border: 1px solid var(--border); padding: 9px 13px; border-radius: 9px; cursor: pointer;
+    transition: all .15s;
+  }
+  .sort-group button.active { background: var(--accent); color: #11140a; border-color: var(--accent); font-weight: 700; }
+  .sort-group button:hover:not(.active) { color: var(--text); }
+
+  /* ---------- product rows ---------- */
+  .grid { display: flex; flex-direction: column; gap: 10px; }
+  .row {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr 0.8fr 1fr;
+    gap: 18px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 22px;
+    transition: border-color .15s, transform .15s;
+  }
+  .row:hover { border-color: #44492f; }
+  .row.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 30px -12px var(--accent); }
+
+  .prod-name { font-weight: 600; font-size: 16px; }
+  .prod-meta { color: var(--muted); font-size: 13px; margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .badge {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.05em;
+    text-transform: uppercase; padding: 3px 7px; border-radius: 5px; white-space: nowrap;
+  }
+  .badge.best   { background: var(--accent); color: #11140a; font-weight: 700; }
+  .badge.cheap  { background: #2c2f22; color: var(--muted); }
+  .badge.tested { background: transparent; color: var(--warn); border: 1px solid var(--warn); }
+
+  .stat { font-family: "JetBrains Mono", monospace; }
+  .stat .k { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 3px; }
+  .stat .v { font-size: 15px; }
+  .hero { text-align: right; }
+  .hero .v { font-size: 26px; font-weight: 700; color: var(--accent); }
+  .hero .sub { font-size: 11px; color: var(--muted); }
+
+  /* ---------- notes ---------- */
+  .note {
+    margin-top: 26px; padding: 16px 20px; border-radius: var(--radius);
+    border: 1px dashed var(--border); color: var(--muted); font-size: 14px;
+  }
+  .note strong { color: var(--text); }
+  .note code {
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+    background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: var(--accent);
+  }
+  .disclaimer { margin-top: 14px; font-size: 12px; color: #6a6d5e; font-family: "JetBrains Mono", monospace; }
+
+  @media (max-width: 680px) {
+    .row { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hero { grid-column: 1 / -1; text-align: left; }
+    .hero .v { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Creatine Monohydrate · Value Comparison</div>
+    <h1>What your creatine <em>actually</em> costs.</h1>
+    <p class="lede">Sticker price lies. The only number that matters is what one effective daily dose costs you — across the whole tub. Sort by real value, not shelf price.</p>
+  </header>
+
+  <!-- ========================================================= -->
+  <!--  CONTROLS                                                  -->
+  <!-- ========================================================= -->
+  <div class="controls">
+    <div class="ctl">
+      <label for="dose">Effective daily dose</label>
+      <div class="dose-input">
+        <input id="dose" type="number" value="5" min="0.5" step="0.5">
+        <span class="unit">g / day</span>
+      </div>
+    </div>
+    <div class="ctl">
+      <label>Sort by</label>
+      <div class="sort-group" id="sort">
+        <button data-sort="value" class="active">Cost / month</button>
+        <button data-sort="price">Sticker price</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"><!-- rows render here --></div>
+
+  <div class="note">
+    <strong>The point:</strong> notice the cheapest tub on the shelf is almost never the best value per dose.
+    This is the one thing the other supplement apps don't lead with — they check interactions; this answers "what should I actually buy."
+  </div>
+
+  <div class="note">
+    <strong>Your first pull request:</strong> the whole database is the <code>PRODUCTS</code> list at the top of this file's script.
+    Adding a real product (with a real price you looked up) is a perfect, self-contained PR — small diff, obvious change, instantly visible result.
+  </div>
+
+  <div class="disclaimer">⚠ Sample data — prices are illustrative placeholders, not live quotes. Replace with real values before trusting any number.</div>
+
+</div>
+
+<script>
+  /* =========================================================
+     PRODUCTS  —  THIS IS YOUR DATABASE
+     ---------------------------------------------------------
+     Each product needs only the raw facts off the label/page:
+       name      brand + product
+       grams     total grams of creatine in the container
+       price     what the whole container costs (USD)
+       tested    third-party tested? e.g. "NSF", "Informed Sport", or null
+       url       where to buy (this is where an affiliate link goes later)
+
+     Everything else (cost per dose, cost per month, ranking) is
+     COMPUTED below — never hand-type a derived number.
+     ========================================================= */
+  const PRODUCTS = [
+    { name: "Micronized Creatine",  brand: "Optimum Nutrition",  grams: 600,  price: 34.99, tested: "Informed Choice", url: "#" },
+    { name: "Creatine Monohydrate", brand: "BulkSupplements",     grams: 1000, price: 29.99, tested: null,             url: "#" },
+    { name: "Creatine",             brand: "Thorne",              grams: 450,  price: 42.00, tested: "NSF Sport",      url: "#" },
+    { name: "Creatine HMB",         brand: "Transparent Labs",    grams: 500,  price: 44.99, tested: "Informed Sport", url: "#" },
+    { name: "Creatine Monohydrate", brand: "Nutricost",           grams: 500,  price: 19.99, tested: null,             url: "#" },
+    { name: "Creatine Powder",      brand: "NOW Foods",           grams: 500,  price: 24.99, tested: null,             url: "#" },
+    { name: "Creatine (small tub)", brand: "BudgetMax",           grams: 250,  price: 12.99, tested: null,             url: "#" },
+  ];
+
+  /* ---------- the value engine (the actual product) ---------- */
+  // For creatine, the effective daily dose is the one category constant.
+  // Swap this constant out per-category and the same engine compares anything.
+  function computeValue(product, dosePerDay) {
+    const costPerGram  = product.price / product.grams;
+    const costPerDose  = costPerGram * dosePerDay;
+    const costPerMonth = costPerDose * 30;
+    const daysSupply   = product.grams / dosePerDay;
+    return { ...product, costPerGram, costPerDose, costPerMonth, daysSupply };
+  }
+
+  const $grid = document.getElementById("grid");
+  const $dose = document.getElementById("dose");
+  let sortMode = "value";
+
+  function money(n) { return "$" + n.toFixed(2); }
+
+  function render() {
+    const dose = Math.max(0.5, parseFloat($dose.value) || 5);
+    let items = PRODUCTS.map(p => computeValue(p, dose));
+
+    // who is the cheapest tub, and who is the best value? (often different — that's the aha)
+    const cheapestTub = [...items].sort((a, b) => a.price - b.price)[0];
+    const bestValue   = [...items].sort((a, b) => a.costPerMonth - b.costPerMonth)[0];
+
+    items.sort(sortMode === "value"
+      ? (a, b) => a.costPerMonth - b.costPerMonth
+      : (a, b) => a.price - b.price);
+
+    $grid.innerHTML = items.map(p => {
+      const isBest  = p === bestValue;
+      const isCheap = p === cheapestTub;
+      const badges = [
+        isBest  ? '<span class="badge best">Best value</span>' : '',
+        isCheap ? '<span class="badge cheap">Cheapest tub</span>' : '',
+        p.tested ? `<span class="badge tested">✓ ${p.tested}</span>` : '',
+      ].join(" ");
+
+      return `
+        <div class="row ${isBest ? "best" : ""}">
+          <div>
+            <div class="prod-name">${p.brand} — ${p.name}</div>
+            <div class="prod-meta">${p.grams} g tub ${badges}</div>
+          </div>
+          <div class="stat"><span class="k">Sticker</span><span class="v">${money(p.price)}</span></div>
+          <div class="stat"><span class="k">Per dose</span><span class="v">${money(p.costPerDose)}</span></div>
+          <div class="stat hero">
+            <span class="k">Cost / month</span>
+            <span class="v">${money(p.costPerMonth)}</span>
+            <span class="sub">${Math.round(p.daysSupply)} days supply</span>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  // wire up controls
+  $dose.addEventListener("input", render);
+  document.getElementById("sort").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    sortMode = btn.dataset.sort;
+    document.querySelectorAll("#sort button").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
