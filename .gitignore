@@ -1,0 +1,11 @@
+# macOS folder metadata — created automatically by Finder, never wanted in git
+.DS_Store
+
+# Editor / IDE noise
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS thumbnails
+Thumbs.db
